@@ -22,20 +22,30 @@ namespace clustercontainerpatchingapi.KubernetesStorage
 
         public Repository ToRepository()
         {
-            return new Repository { Name = Spec.Value };
+            return new Repository { Name = Spec.Name };
         }
 
         public static RepositoryResource FromRepository(
-            string registryName,
+            RegistryResource registry,
             Repository repository)
         {
             return new RepositoryResource
             {
                 Metadata = new V1ObjectMeta
                 {
-                    Name = GetResourceName(registryName, repository.Name)
+                    Name = GetResourceName(registry.Metadata.Name, repository.Name),
+                    OwnerReferences = new List<V1OwnerReference> 
+                    { 
+                        new V1OwnerReference 
+                        {
+                            Kind = registry.Kind,
+                            ApiVersion = registry.ApiVersion,
+                            Name = registry.Metadata.Name,
+                            Uid = registry.Metadata.Uid
+                        }
+                    }
                 },
-                Spec = new RepositoryResourceSpec { Value = repository.Name }
+                Spec = new RepositoryResourceSpec { Name = repository.Name }
             };
         }
 
@@ -50,10 +60,16 @@ namespace clustercontainerpatchingapi.KubernetesStorage
         }
     }
 
+    public class RepositoryResourceList
+    {
+        [JsonPropertyName("items")]
+        public List<RepositoryResource> Items { get; set; } = new();
+    }
+
     public class RepositoryResourceSpec
     {
-        [JsonPropertyName("value")]
+        [JsonPropertyName("name")]
         [JsonRequired]
-        public string Value { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
     }
 }

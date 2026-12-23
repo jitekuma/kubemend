@@ -26,6 +26,7 @@ namespace clustercontainerpatchingapi.KubernetesStorage
         }
 
         public static TagResource FromTag(
+            string registryName,
             RepositoryResource repositoryResource,
             Tag tag)
         {
@@ -33,7 +34,7 @@ namespace clustercontainerpatchingapi.KubernetesStorage
             {
                 Metadata = new V1ObjectMeta
                 {
-                    Name = GetResourceName(repositoryResource.Metadata.Name, tag.Name),
+                    Name = GetResourceName(registryName, repositoryResource.Metadata.Name, tag.Name),
                     OwnerReferences = new List<V1OwnerReference>
                     {
                         new()
@@ -49,13 +50,19 @@ namespace clustercontainerpatchingapi.KubernetesStorage
             };
         }
 
-        public static string GetResourceName(string repositoryName, string tagName)
+        public static string GetResourceName(string registryName, string repositoryName, string tagName)
         {
-            var identity = $"{repositoryName}/{tagName}";
+            var identity = $"{registryName}/{repositoryName}/{tagName}";
             var hash = SHA256.HashData(Encoding.UTF8.GetBytes(identity));
 
             return $"tag-{Convert.ToHexString(hash).ToLowerInvariant()[..32]}";
         }
+    }
+
+    public class TagResourceList
+    {
+        [JsonPropertyName("items")]
+        public List<TagResource> Items { get; set; } = new();
     }
 
     public class TagResourceSpec

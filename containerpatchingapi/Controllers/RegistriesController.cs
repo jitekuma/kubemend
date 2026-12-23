@@ -1,4 +1,5 @@
 ﻿using clustercontainerpatchingapi.Models;
+using clustercontainerpatchingapi.Storage;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,16 +9,29 @@ namespace clustercontainerpatchingapi.Controllers
     [Route("api/[controller]")]
     public class RegistriesController : ControllerBase
     {
+
+        IStorage storage;
+        public RegistriesController(IStorage storage)
+        {
+            this.storage = storage;
+        }
+
         [HttpGet]
         public IActionResult List()
         {
-            return Ok();
+            return Ok(storage.GetRegistries());
         }
 
         [HttpGet("{name}")]
         public ActionResult<Registry> Get(string name)
         {           
-            return Ok(new Registry { Name = name });
+            return Ok(storage.GetRegistry(name));
+        }
+
+        [HttpPost]
+        public ActionResult<Registry> Put([FromBody] Registry registry)
+        {
+            return Ok(storage.CreateRegistry(registry));
         }
     }
 }

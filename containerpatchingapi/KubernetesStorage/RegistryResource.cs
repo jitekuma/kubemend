@@ -22,7 +22,9 @@ namespace clustercontainerpatchingapi.KubernetesStorage
         {
             return new Registry
             {
-                Name = Metadata.Name
+                Name = Spec.Name,
+                LoginUrl = Spec.LoginUrl
+
             };
         }
 
@@ -31,16 +33,20 @@ namespace clustercontainerpatchingapi.KubernetesStorage
             return new RegistryResource
             {
                 Metadata = new V1ObjectMeta { Name = registry.Name },
-                Spec = new RegistryResourceSpec { Value = registry.Name }
+                Spec = new RegistryResourceSpec { Name = registry.Name, LoginUrl = registry.LoginUrl }
             };
         }
     }
 
     public class RegistryResourceSpec
     {
-        [JsonPropertyName("value")]
+        [JsonPropertyName("name")]
         [JsonRequired]
-        public string Value { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+
+        [JsonPropertyName("loginurl")]
+        [JsonRequired]
+        public string LoginUrl { get; set; } = string.Empty;
     }
 
     public class RegistryResourceList

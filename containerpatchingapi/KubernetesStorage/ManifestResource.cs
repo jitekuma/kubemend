@@ -1,5 +1,6 @@
 ﻿using clustercontainerpatchingapi.Models;
 using k8s.Models;
+using Microsoft.Win32;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -22,21 +23,31 @@ namespace clustercontainerpatchingapi.KubernetesStorage
 
         public Manifest ToManifest()
         {
-            return new Manifest { Name = Spec.Value };
+            return new Manifest { Digest = Spec.Digest };
         }
 
         public static ManifestResource FromManifest(
             string registryName,
-            string repositoryName,
+            RepositoryResource repository,
             Manifest manifest)
         {
             return new ManifestResource
             {
                 Metadata = new V1ObjectMeta
                 {
-                    Name = GetResourceName(registryName, repositoryName, manifest.Name)
+                    OwnerReferences = new List<V1OwnerReference>() 
+                    {
+                        new V1OwnerReference() 
+                        { 
+                            Kind = repository.Kind,
+                            ApiVersion = repository.ApiVersion,
+                            Name = repository.Metadata.Name,
+                            Uid = repository.Metadata.Uid 
+                        }
+                    },
+                    Name = GetResourceName(registryName, repository.Spec.Name, manifest.Digest)
                 },
-                Spec = new ManifestResourceSpec { Value = manifest.Name }
+                Spec = new ManifestResourceSpec { Digest = manifest.Digest }
             };
         }
 
@@ -52,10 +63,16 @@ namespace clustercontainerpatchingapi.KubernetesStorage
         }
     }
 
+    public class ManifestResourceList
+    {
+        [JsonPropertyName("items")]
+        public List<ManifestResource> Items { get; set; } = new();
+    }
+
     public class ManifestResourceSpec
     {
-        [JsonPropertyName("value")]
+        [JsonPropertyName("digest")]
         [JsonRequired]
-        public string Value { get; set; } = string.Empty;
+        public string Digest { get; set; } = string.Empty;
     }
 }

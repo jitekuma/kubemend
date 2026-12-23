@@ -2,6 +2,6 @@
 {
     public class Manifest
     {
-        public string Name { get; set; }
+        public required string Digest { get; set; }
     }
 }

@@ -4,3 +4,34 @@ GET {{containerpatchingapi_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+POST {{containerpatchingapi_HostAddress}}/api/registries
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "jikuma",
+  "loginurl": "jikuma.azurecr.io"
+}
+
+###
+
+GET {{containerpatchingapi_HostAddress}}/api/registries
+Accept: application/json
+
+###
+
+GET {{containerpatchingapi_HostAddress}}/api/registries/contoso/repositories/first/tags
+Accept: application/json
+
+###
+
+POST {{containerpatchingapi_HostAddress}}/api/registries/contoso/repositories/first/tags
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "v1"
+}
+
+###
