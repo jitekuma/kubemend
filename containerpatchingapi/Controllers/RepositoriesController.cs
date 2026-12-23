@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace clustercontainerpatchingapi.Controllers
 {
     [ApiController]
-    [Route("api/registries/{registryName}/[controller]")]
+    [Route("apis/patching.example.com/v1/registries/{registryName}/[controller]")]
     public class RepositoriesController : ControllerBase
     {
         IStorage storage;

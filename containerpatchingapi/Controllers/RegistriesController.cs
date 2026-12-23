@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace clustercontainerpatchingapi.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("apis/patching.example.com/v1/[controller]")]
     public class RegistriesController : ControllerBase
     {
 

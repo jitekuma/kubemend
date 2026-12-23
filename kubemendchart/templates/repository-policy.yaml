@@ -1,0 +1,30 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: repository-owner-policy
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["security.example.com"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["repositories"]
+  validations:
+    - expression: >
+        has(object.metadata.ownerReferences) &&
+        object.metadata.ownerReferences.exists(
+          owner,
+          owner.kind == 'Registry' &&
+          owner.apiVersion == 'security.example.com/v1'
+        )
+      message: "Repository must have a Registry owner."
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: repository-owner-binding
+spec:
+  policyName: repository-owner-policy
+  validationActions:
+    - Deny

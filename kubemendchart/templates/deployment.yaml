@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubemend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kubemend
+  template:
+    metadata:
+      labels:
+        app: kubemend
+    spec:
+      serviceAccountName: kubemend
+      containers:
+        - name: kubemend
+          image: jitecontainerregistry.azurecr.io/kubemend:8
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: https
+              containerPort: 8443
+          volumeMounts:
+            - name: tls
+              mountPath: /certs
+              readOnly: true
+      volumes:
+        - name: tls
+          secret:
+            secretName: kubemend-tls

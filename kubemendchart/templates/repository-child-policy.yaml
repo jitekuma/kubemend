@@ -1,0 +1,31 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: repository-child-policy
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["security.example.com"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["tags", "manifests"]
+  validations:
+    - expression: >
+        has(object.metadata.ownerReferences) &&
+        size(object.metadata.ownerReferences) == 1 &&
+        object.metadata.ownerReferences.exists(
+          owner,
+          owner.kind == 'Repository' &&
+          owner.apiVersion == 'security.example.com/v1'
+        )
+      message: "Resource must have exactly one Repository owner."
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: repository-child-policy-binding
+spec:
+  policyName: repository-child-policy
+  validationActions:
+    - Deny

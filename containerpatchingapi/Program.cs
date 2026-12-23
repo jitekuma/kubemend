@@ -6,8 +6,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-var kubeConfigPath = builder.Configuration["KubeConfigPath"]
-    ?? builder.Configuration["Kubernetes:KubeConfigPath"];
+/*var kubeConfigPath = builder.Configuration["KubeConfigPath"]
+    ?? builder.Configuration["Kubernetes:KubeConfigPath"]
 
 if (string.IsNullOrWhiteSpace(kubeConfigPath))
 {
@@ -26,7 +26,8 @@ var kubernetesConfiguration =
         kubeConfigFile,
         currentContext: null,
         masterUrl: null,
-        useRelativePaths: true);
+        useRelativePaths: true);*/
+ var kubernetesConfiguration = KubernetesClientConfiguration.InClusterConfig();
 
 builder.Services.AddSingleton<IKubernetes>(new Kubernetes(kubernetesConfiguration));
 builder.Services.AddSingleton<IStorage, KubernetesStorage>();

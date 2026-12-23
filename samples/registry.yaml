@@ -1,0 +1,6 @@
+apiVersion: patching.example.com/v1
+kind: Registry
+metadata:
+  name: contoso
+spec:
+  endpoint: contoso.azurecr.io
