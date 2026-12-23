@@ -25,7 +25,6 @@ namespace clustercontainerpatchingapi.KubernetesStorage
                 .Select(registryResource => registryResource.ToRegistry())
                 .ToList();
         }
-        c
         public Registry GetRegistry(string name) => null!;
         public bool TryUpdateRegistry(Registry registry) => false;
         public bool TryDeleteRegistry(string name) => false;
